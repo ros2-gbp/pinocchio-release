@@ -39,15 +39,16 @@ namespace pinocchio
         void addRootJoint(
           const Inertia & Y,
           const std::string & body_name,
+          const SE3 & body_placement,
           Eigen::VectorXd & reference_config,
           Eigen::VectorXd & qpos0,
           const boost::optional<const JointModel &> root_joint,
           const boost::optional<const std::string &> root_joint_name)
         {
-          Base::addRootJoint(Y, body_name, root_joint, root_joint_name);
-
           if (root_joint.has_value())
           {
+            Base::addRootJoint(Y, body_name, root_joint, root_joint_name);
+
             Eigen::VectorXd qroot(root_joint->template lieGroup<LieGroupMap>().neutral());
 
             // update the reference_config with the size of the root joint
@@ -81,6 +82,15 @@ namespace pinocchio
                 }
               }
             }
+          }
+          else
+          {
+            // Unlike URDF, MJCF lets the fixed root body carry its own pos/quat, so the body
+            // frame cannot simply reuse the universe placement as Base::addRootJoint does.
+            const Frame & parent_frame = Base::model.frames[0];
+            Base::model.addFrame(Frame(
+              body_name, parent_frame.parentJoint, 0, parent_frame.placement * body_placement, BODY,
+              Y));
           }
         }
       };
@@ -262,6 +272,7 @@ namespace pinocchio
         /// @brief Go through a joint node (default class or not) and parse info into the structure
         /// @param el ptree joint node
         /// @param use_limits whether to parse the limits or not
+        /// @param currentCompiler compiler info, used to convert the angles
         void
         goThroughElement(const ptree & el, bool use_limits, const MjcfCompiler & currentCompiler);
       };
@@ -375,7 +386,7 @@ namespace pinocchio
         /// @brief Fill Geometry element with info from ptree nodes
         void fill(const ptree & el, const MjcfBody & currentBody, const MjcfGraph & currentGraph);
 
-        /// @bried Go through a geom ptree node, to gather informations
+        /// @brief Go through a geom ptree node, to gather informations
         void goThroughElement(const ptree & el, const MjcfGraph & currentGraph);
       };
 
@@ -475,27 +486,27 @@ namespace pinocchio
         // Map of equality constraints
         EqualityMap_t mapOfEqualities;
 
-        // @brief Reference configuration that allows pinocchio's FK to match mujoco's FK.
-        // When doing a FK in mujoco, there are two differences with pinocchio's FK:
-        // 1) In mujoco, a freeflyer's placement w.r.t its parent is never taken into consideration.
-        //    Only the freeflyer's component of the configuration vector are used for the FK.
-        //    For all other joints, the joints' components AND their placement w.r.t their parents
-        //    are taken into consideration.
-        //    In pinocchio, the placements w.r.t parents are always taken into consideration.
-        // 2) In mujoco, for hinge and slide joints, a reference can be used to offset the "zero" of
-        //    these joints.
-        //
-        // If we were to simply parse an MJCF file to construct a pinocchio model, we would find
-        // that FK(mujoco, q) = FK(pinocchio, q - qref).
-        // However, to make it easier to switch between mujoco and pinocchio, it's handy to use the
-        // same q in both frameworks. Therefore, after parsing the model, we update the placement of
-        // each pinocchio joint such that FK(mujoco, q) = FK(pinocchio, q).
-        // Therefore, the `referenceConfig` vector is used to perform this update.
+        /// @brief Reference configuration that allows pinocchio's FK to match mujoco's FK.
+        /// When doing a FK in mujoco, there are two differences with pinocchio's FK:
+        /// 1) In mujoco, a freeflyer's placement w.r.t its parent is never taken into
+        ///    consideration. Only the freeflyer's component of the configuration vector are used
+        ///    for the FK. For all other joints, the joints' components AND their placement w.r.t
+        ///    their parents are taken into consideration.
+        ///    In pinocchio, the placements w.r.t parents are always taken into consideration.
+        /// 2) In mujoco, for hinge and slide joints, a reference can be used to offset the "zero"
+        ///    of these joints.
+        ///
+        /// If we were to simply parse an MJCF file to construct a pinocchio model, we would find
+        /// that FK(mujoco, q) = FK(pinocchio, q - qref).
+        /// However, to make it easier to switch between mujoco and pinocchio, it's handy to use
+        /// the same q in both frameworks. Therefore, after parsing the model, we update the
+        /// placement of each pinocchio joint such that FK(mujoco, q) = FK(pinocchio, q).
+        /// Therefore, the `referenceConfig` vector is used to perform this update.
         Eigen::VectorXd referenceConfig;
 
         /// @brief Default configuration obtained when parsing an MJCF file.
         /// This configuration is not a keyframe and is only obtained by parsing the succession of
-        /// <body><joint>...</body> inside <worldbody>
+        /// `<body><joint>...</body>` inside `<worldbody>`
         /// It is handy to store this default configuration as it is typically used to define
         /// equality constraints in a MJCF file.
         Eigen::VectorXd qpos0;
@@ -520,6 +531,7 @@ namespace pinocchio
 
         /// @brief graph constructor
         /// @param mjcfVisitor
+        /// @param modelPath path of the MJCF file, used to resolve relative paths
         MjcfGraph(MjcfVisitor & mjcfVisitor, const std::string & modelPath)
         : modelPath(modelPath)
         , mjcfVisitor(mjcfVisitor)
@@ -539,6 +551,8 @@ namespace pinocchio
         /// @brief Go through the default part of the file and get all the class name. Fill the
         /// mapOfDefault for later use.
         /// @param el ptree element. Root of the default
+        /// @param parent ptree element containing el
+        /// @param parentTag tag of the parent element
         void parseDefault(ptree & el, const ptree & parent, const std::string & parentTag);
 
         /// @brief Inspect the worlbody tag to retrieve potential geoms that are not attached
@@ -549,6 +563,7 @@ namespace pinocchio
         /// @brief Go through the main body of the mjcf file "worldbody" to get all the info ready
         /// to create the model.
         /// @param el root of the tree
+        /// @param childClass default class inherited from the parent body
         /// @param parentName name of the parentBody in the robot tree
         void parseJointAndBody(
           const ptree & el,
@@ -590,6 +605,10 @@ namespace pinocchio
         /// @param xmlStr xml file name
         void parseGraphFromXML(const std::string & xmlStr);
 
+        /// @brief parse the mjcf model content into a graph
+        /// @param xmlStream xml file content
+        void parseGraphFromXMLContent(const std::string & xmlStream);
+
         /// @brief Create a joint to add to the joint composite if needed
         /// @tparam TypeX joint with axis X
         /// @tparam TypeY joint with axis Y
@@ -614,7 +633,7 @@ namespace pinocchio
 
         /// @brief Use the reference configuration that was parsed to update the joint placements so
         /// that pinocchio and mujoco forward kinematics match given the same configuration vector.
-        /// See @ref referenceConfig for more information.
+        /// See \ref referenceConfig for more information.
         void updateJointPlacementsFromReferenceConfig();
 
         /// @brief Fill the pinocchio model with all the infos from the graph
