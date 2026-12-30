@@ -1,4 +1,4 @@
-From 6f519c533bbc8981879d7acfc1ea0842f995cc4f Mon Sep 17 00:00:00 2001
+From 6c9eebe41d6eb4a849ea5933ae2173ced92cd7f2 Mon Sep 17 00:00:00 2001
 From: Guilhem Saurel <guilhem.saurel@laas.fr>
 Date: Mon, 11 May 2026 19:43:10 +0200
 Subject: [PATCH 2/2] disable tests
@@ -8,10 +8,10 @@ Subject: [PATCH 2/2] disable tests
  1 file changed, 13 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 5b37a38bdd..c559873170 100644
+index 6a5fd6c78b..b9fd2d49fb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -752,19 +752,6 @@ endif()
+@@ -764,19 +764,6 @@ endif()
  # --- EXECUTABLES --------------------------------------------------------------
  add_subdirectory(utils)
  
@@ -32,5 +32,5 @@ index 5b37a38bdd..c559873170 100644
  # Export variables in CMake module and in parent scope for workspace compatibility
  # PARENT_SCOPE_ONLY: If set: only export in parent scope
 -- 
-2.54.0
+2.56.1
 
