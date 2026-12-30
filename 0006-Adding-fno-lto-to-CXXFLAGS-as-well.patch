@@ -1,4 +1,4 @@
-From c17256f168150bbd18b8317eada150315159c4b7 Mon Sep 17 00:00:00 2001
+From 5a34941b4b8cb7f93f521db991d458ffee5c74b4 Mon Sep 17 00:00:00 2001
 From: Wolfgang Merkt <w.merkt@gmail.com>
 Date: Wed, 1 Feb 2023 00:17:00 +0000
 Subject: [PATCH 6/6] Adding -fno-lto to CXXFLAGS as well
@@ -21,5 +21,5 @@ index 746e698ca9..26af70b1cc 100755
  	BUILD_TESTING_ARG=-DBUILD_TESTING=OFF
  endif
 -- 
-2.54.0
+2.56.1
 
