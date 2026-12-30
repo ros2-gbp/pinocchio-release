@@ -127,7 +127,9 @@ namespace pinocchio
           {
             go.parentFrame = parentFrame;
           }
-          go.placement = (pframe_placement * pfMAB) * go.placement;
+          typedef typename GeometryObject::SE3 GeometrySE3;
+          const GeometrySE3 geometry_placement(pframe_placement * pfMAB);
+          go.placement = geometry_placement * go.placement;
           geomModel.addGeometryObject(go);
         }
       }
@@ -232,6 +234,8 @@ namespace pinocchio
           jmodel_in.jointVelocitySelector(modelAB.rotorInertia);
         jmodel_out.jointVelocitySelector(model.rotorGearRatio) =
           jmodel_in.jointVelocitySelector(modelAB.rotorGearRatio);
+        jmodel_out.jointVelocitySelector(model.armature) =
+          jmodel_in.jointVelocitySelector(modelAB.armature);
         // Add all frames whose parent is this joint.
         for (FrameIndex fid = 1; fid < modelAB.frames.size(); ++fid)
         {
@@ -353,6 +357,10 @@ namespace pinocchio
     model.frames.reserve((size_t)nframes);
 
     geomModel.geometryObjects.reserve(geomModelA.ngeoms + geomModelB.ngeoms);
+
+    // The name and the gravity of the appended model are inherited from the parent model (modelA)
+    model.name = modelA.name;
+    model.gravity = modelA.gravity;
 
     details::appendUniverseToModel(modelA, geomModelA, 0, id, model, geomModel);
     // Compute joints of A that should be added before and after joints of B
@@ -586,6 +594,9 @@ namespace pinocchio
         while ((*frame_it).name != joint_name)
         {
           ++frame_it;
+          PINOCCHIO_CHECK_INPUT_ARGUMENT(
+            frame_it != input_model.frames.end(),
+            "The frame for joint '" + joint_name + "' could not be found in the input model.");
           const Frame & input_frame = *frame_it;
           if (input_frame.name == joint_name)
             break;
@@ -642,37 +653,44 @@ namespace pinocchio
       }
       else
       {
+        typedef JointModelMimicTpl<Scalar, Options, JointCollectionTpl> JointModelMimicType;
         JointIndex reduced_joint_id;
-        if (boost::get<JointModelMimicTpl<Scalar, Options, JointCollectionTpl>>(&joint_input_model))
+        bool added_as_mimic = false;
+        if constexpr (
+          details::IsContainedInJointCollection<
+            JointModelMimicType, JointCollectionTpl<Scalar, Options>>::value)
         {
-          auto mimic_joint =
-            boost::get<JointModelMimicTpl<Scalar, Options, JointCollectionTpl>>(joint_input_model);
+          if (const auto * mimic_ptr = boost::get<JointModelMimicType>(&joint_input_model))
+          {
+            auto mimic_joint = *mimic_ptr;
 
-          JointIndex mimicked_id =
-            reduced_model.getJointId(input_model.names[mimic_joint.jmodel().id()]);
-          mimic_joint.setMimicIndexes(
-            mimicked_id, reduced_model.idx_qs[mimicked_id], reduced_model.idx_vs[mimicked_id],
-            reduced_model.idx_vExtendeds[mimicked_id]);
+            JointIndex mimicked_id =
+              reduced_model.getJointId(input_model.names[mimic_joint.jmodel().id()]);
+            mimic_joint.setMimicIndexes(
+              mimicked_id, reduced_model.idx_qs[mimicked_id], reduced_model.idx_vs[mimicked_id],
+              reduced_model.idx_vExtendeds[mimicked_id]);
 
-          reduced_joint_id = reduced_model.addJoint(
-            reduced_parent_joint_index, mimic_joint,
-            parent_frame_placement * input_model.jointPlacements[joint_id], joint_name,
-            mimic_joint.jointVelocitySelector(input_model.lowerEffortLimit),
-            mimic_joint.jointVelocitySelector(input_model.upperEffortLimit),
-            mimic_joint.jointVelocitySelector(input_model.lowerVelocityLimit),
-            mimic_joint.jointVelocitySelector(input_model.upperVelocityLimit),
-            mimic_joint.jointConfigSelector(input_model.lowerPositionLimit),
-            mimic_joint.jointConfigSelector(input_model.upperPositionLimit),
-            mimic_joint.jointVelocitySelector(input_model.positionLimitMargin),
-            mimic_joint.jointVelocitySelector(input_model.lowerDryFrictionLimit),
-            mimic_joint.jointVelocitySelector(input_model.upperDryFrictionLimit),
-            mimic_joint.jointVelocitySelector(input_model.damping),
-            mimic_joint.jointVelocitySelector(input_model.lowerAccelerationLimit),
-            mimic_joint.jointVelocitySelector(input_model.upperAccelerationLimit),
-            mimic_joint.jointVelocitySelector(input_model.lowerJerkLimit),
-            mimic_joint.jointVelocitySelector(input_model.upperJerkLimit));
+            reduced_joint_id = reduced_model.addJoint(
+              reduced_parent_joint_index, mimic_joint,
+              parent_frame_placement * input_model.jointPlacements[joint_id], joint_name,
+              mimic_joint.jointVelocitySelector(input_model.lowerEffortLimit),
+              mimic_joint.jointVelocitySelector(input_model.upperEffortLimit),
+              mimic_joint.jointVelocitySelector(input_model.lowerVelocityLimit),
+              mimic_joint.jointVelocitySelector(input_model.upperVelocityLimit),
+              mimic_joint.jointConfigSelector(input_model.lowerPositionLimit),
+              mimic_joint.jointConfigSelector(input_model.upperPositionLimit),
+              mimic_joint.jointVelocitySelector(input_model.positionLimitMargin),
+              mimic_joint.jointVelocitySelector(input_model.lowerDryFrictionLimit),
+              mimic_joint.jointVelocitySelector(input_model.upperDryFrictionLimit),
+              mimic_joint.jointVelocitySelector(input_model.damping),
+              mimic_joint.jointVelocitySelector(input_model.lowerAccelerationLimit),
+              mimic_joint.jointVelocitySelector(input_model.upperAccelerationLimit),
+              mimic_joint.jointVelocitySelector(input_model.lowerJerkLimit),
+              mimic_joint.jointVelocitySelector(input_model.upperJerkLimit));
+            added_as_mimic = true;
+          }
         }
-        else
+        if (!added_as_mimic)
         {
           // the joint should be added to the Model as it is
           reduced_joint_id = reduced_model.addJoint(
@@ -843,7 +861,7 @@ namespace pinocchio
         {
           const FrameIndex reduced_frame_id = reduced_model.getFrameId(parent_joint_name);
           reduced_joint_id = reduced_model.frames[reduced_frame_id].parentJoint;
-          relative_placement = reduced_model.frames[reduced_frame_id].placement;
+          relative_placement = SE3(reduced_model.frames[reduced_frame_id].placement);
         }
 
         GeometryObject reduced_geom(geom);
@@ -890,6 +908,7 @@ namespace pinocchio
 
     typedef ModelTpl<Scalar, Options, JointCollectionTpl> Model;
     typedef typename Model::JointModel JointModel;
+    typedef JointModelMimicTpl<Scalar, Options, JointCollectionTpl> JointModelMimic;
 
     output_model = input_model;
 
