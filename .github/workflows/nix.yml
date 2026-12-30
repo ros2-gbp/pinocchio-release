@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
       - devel
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   nix:
     runs-on: "${{ matrix.os }}-latest"
@@ -16,8 +19,8 @@ jobs:
         extends: ["", "pkgs-full.py-pinocchio"]
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/install-nix-action@v32
+      - uses: cachix/cachix-action@v18
         with:
           name: gepetto
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
