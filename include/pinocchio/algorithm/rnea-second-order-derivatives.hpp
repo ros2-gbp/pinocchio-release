@@ -60,7 +60,7 @@ namespace pinocchio
   /// configuration along the third dimension.
   ///
   /// \param[in] model The model structure of the rigid body system.
-  /// \param[in] data The data structure of the rigid body system.
+  /// \param data The data structure of the rigid body system.
   /// \param[in] q The joint configuration vector (dim model.nq).
   /// \param[in] v The joint velocity vector (dim model.nv).
   /// \param[in] a The joint acceleration vector (dim model.nv).
@@ -122,7 +122,7 @@ namespace pinocchio
   /// \tparam TangentVectorType2 Type of the joint acceleration vector.
   ///
   /// \param[in] model The model structure of the rigid body system.
-  /// \param[in] data The data structure of the rigid body system.
+  /// \param data The data structure of the rigid body system.
   /// \param[in] q The joint configuration vector (dim model.nq).
   /// \param[in] v The joint velocity vector (dim model.nv).
   /// \param[in] a The joint acceleration vector (dim model.nv).
@@ -162,6 +162,12 @@ namespace pinocchio
     const Eigen::MatrixBase<TangentVectorType1> & v,
     const Eigen::MatrixBase<TangentVectorType2> & a)
   {
+
+    PINOCCHIO_CHECK_INPUT_ARGUMENT(
+      data.allocation == DataAllocationOption::ALL,
+      "data was created with DataAllocationOption::NO_TENSORS: tensors are not "
+      "allocated");
+
     (data.d2tau_dqdq).setZero();
     (data.d2tau_dvdv).setZero();
     (data.d2tau_dqdv).setZero();
