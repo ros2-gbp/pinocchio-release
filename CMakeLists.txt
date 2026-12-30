@@ -155,7 +155,7 @@ option(
 option(
     BUILD_WITH_COLLISION_SUPPORT
     "Build the library with the collision support (required coal)"
-    ON
+    OFF
 )
 option(
     BUILD_WITH_AUTODIFF_SUPPORT
@@ -183,6 +183,13 @@ option(
 cmake_dependent_option(
     BUILD_PYTHON_BINDINGS_WITH_BOOST_MPFR_SUPPORT
     "Build the Python interface with Boost.Multiprecision MPFR support"
+    OFF
+    BUILD_PYTHON_INTERFACE
+    OFF
+)
+cmake_dependent_option(
+    BUILD_PYTHON_BINDINGS_WITH_FLOAT32_SUPPORT
+    "Build the Python interface with single-precision support"
     OFF
     BUILD_PYTHON_INTERFACE
     OFF
@@ -244,7 +251,11 @@ option(
 )
 option(PINOCCHIO_BUILD_VISUALIZERS "Build the pinocchio visualizers library" ON)
 
-set(PINOCCHIO_MODEL_DIR "${PROJECT_SOURCE_DIR}/models")
+set(PINOCCHIO_MODEL_DIR
+    "${PROJECT_SOURCE_DIR}/models"
+    CACHE PATH
+    "Path to Pinocchio models directory"
+)
 if(BUILD_BENCHMARK OR BUILD_EXAMPLES OR BUILD_TESTING)
     # example-robot-data is required
     if(EXAMPLE_ROBOT_DATA_MODEL_DIR)
@@ -763,6 +774,19 @@ endif()
 
 # --- EXECUTABLES --------------------------------------------------------------
 add_subdirectory(utils)
+
+# --- UNIT TESTS ---------------------------------------------------------------
+add_subdirectory(unittest)
+
+# --- CHECK EXAMPLES -----------------------------------------------------------
+if(BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif()
+
+# --- BENCHMARKS ---------------------------------------------------------------
+if(BUILD_BENCHMARK AND NOT BUILD_STANDALONE_PYTHON_INTERFACE)
+    add_subdirectory(benchmark)
+endif()
 
 # --- PACKAGING ----------------------------------------------------------------
 # Export variables in CMake module and in parent scope for workspace compatibility
