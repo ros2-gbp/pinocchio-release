@@ -1,4 +1,4 @@
-From 677da77523a8d7db0b0dd112769a58ad8ff16db2 Mon Sep 17 00:00:00 2001
+From 7b287047ff79dbeb0d8714675c46911259fb52db Mon Sep 17 00:00:00 2001
 From: Guilhem Saurel <guilhem.saurel@laas.fr>
 Date: Mon, 11 May 2026 19:42:52 +0200
 Subject: [PATCH 1/2] activate collision support
@@ -8,10 +8,10 @@ Subject: [PATCH 1/2] activate collision support
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 5420dbd216..5b37a38bdd 100644
+index dc95c6f58e..6a5fd6c78b 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -152,7 +152,7 @@ option(
+@@ -155,7 +155,7 @@ option(
  option(
      BUILD_WITH_COLLISION_SUPPORT
      "Build the library with the collision support (required coal)"
@@ -21,5 +21,5 @@ index 5420dbd216..5b37a38bdd 100644
  option(
      BUILD_WITH_AUTODIFF_SUPPORT
 -- 
-2.54.0
+2.56.1
 
