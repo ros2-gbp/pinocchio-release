@@ -32,8 +32,8 @@ namespace pinocchio
     OP_FRAME = 0x1 << 0, ///< operational frame: user-defined frames that are defined at runtime
     JOINT = 0x1 << 1, ///< joint frame: attached to the child body of a joint (a.k.a. child frame)
     FIXED_JOINT = 0x1 << 2, ///< fixed joint frame: joint frame but for a fixed joint
-    BODY =
-      0x1 << 3, ///< body frame: attached to the collision, inertial or visual properties of a link
+    BODY = 0x1
+      << 3, ///< body frame: attached to the collision, inertial or visual properties of a link
     SENSOR = 0x1 << 4 ///< sensor frame: defined in a sensor element
   };
 
@@ -73,7 +73,7 @@ namespace pinocchio
     /// \brief Builds a frame defined by its name, its joint parent id, its placement and its type.
     ///
     /// \param[in] name Name of the frame.
-    /// \param[in] parent Index of the parent joint in the kinematic tree.
+    /// \param[in] parentJoint Index of the parent joint in the kinematic tree.
     /// \param[in] frame_placement Placement of the frame wrt the parent joint frame.
     /// \param[in] type The type of the frame, see the enum FrameType.
     /// \param[in] inertia Inertia info attached to the frame.
@@ -94,8 +94,8 @@ namespace pinocchio
     /// \brief Builds a frame defined by its name, its joint parent id, its placement and its type.
     ///
     /// \param[in] name Name of the frame.
-    /// \param[in] parent Index of the parent joint in the kinematic tree.
-    /// \param[in] parentFrame Index of the parent frame in the kinematic tree.
+    /// \param[in] parent_joint Index of the parent joint in the kinematic tree.
+    /// \param[in] parent_frame Index of the parent frame in the kinematic tree.
     /// \param[in] frame_placement Placement of the frame wrt the parent joint frame.
     /// \param[in] type The type of the frame, see the enum FrameType.
     /// \param[in] inertia Inertia info attached to the frame.

@@ -31,7 +31,7 @@ Beyond traditional rigid-body dynamics formulations, **Pinocchio** delivers cutt
 It is built upon Eigen for linear algebra and **coal** for collision detection. **Pinocchio** includes a Python interface for fast code prototyping, [directly accessible](https://github.com/conda-forge/pinocchio-feedstock#installing-pinocchio) through [Conda](https://docs.conda.io/en/latest/).
 
 **Pinocchio** is now at the heart of various robotics software as [Aligator](https://github.com/Simple-Robotics/Aligator), [Crocoddyl](https://github.com/loco-3d/crocoddyl), an open-source and efficient Differential Dynamic Programming solver for robotics, the [Stack-of-Tasks](http://stack-of-tasks.github.io), an open-source and versatile hierarchical controller framework, or the [Humanoid Path Planner](https://humanoid-path-planner.github.io/hpp-doc), open-source software for Motion and Manipulation Planning.
-**Pinocchio** is also a primary source of inspiration for the [Kamino](https://disneyresearch.github.io/kamino/) simulator developed by Disney Research, which populates the Newton physics engine.
+**Pinocchio** is also a primary source of inspiration for the [Kamino](https://disneyresearch.github.io/kamino-site/) simulator developed by Disney Research, which populates the Newton physics engine.
 
 If you want to learn more about **Pinocchio** internal behaviors and main features, we invite you to read the related [paper](https://hal-laas.archives-ouvertes.fr/hal-01866228) and the online [documentation](https://gepetto.github.io/doc/pinocchio/doxygen-html/) or [DeepWiki](https://deepwiki.com/stack-of-tasks/pinocchio).
 
@@ -49,23 +49,26 @@ or via pip (currently only available on Linux):
 
 ## Table of contents
 
-  - [Table of contents](#table-of-contents)
-  - [Pinocchio main features](#pinocchio-main-features)
-  - [Documentation](#documentation)
-  - [Examples](#examples)
-  - [Tutorials](#tutorials)
-  - [Pinocchio continuous integrations](#pinocchio-continuous-integrations)
-  - [Performances](#performances)
-  - [Ongoing developments](#ongoing-developments)
-  - [Installation](#installation)
-    - [ROS](#ros)
-  - [Visualization](#visualization)
-  - [Citing Pinocchio](#citing-pinocchio)
-  - [Questions and Issues](#questions-and-issues)
-  - [Core-dev team](#core-dev-team)
-  - [Credits](#credits)
-  - [Open-source projects relying on Pinocchio](#open-source-projects-relying-on-pinocchio)
-  - [Acknowledgments](#acknowledgments)
+- [Table of contents](#table-of-contents)
+- [Pinocchio main features](#pinocchio-main-features)
+- [Documentation](#documentation)
+- [Examples](#examples)
+- [Tutorials](#tutorials)
+- [Pinocchio continuous integrations](#pinocchio-continuous-integrations)
+- [Performances](#performances)
+- [Ongoing developments](#ongoing-developments)
+- [Installation](#installation)
+   * [Conda](#conda)
+   * [Docker](#docker)
+   * [ROS](#ros)
+- [Visualization](#visualization)
+- [Citing Pinocchio](#citing-pinocchio)
+- [Citing specific algorithmic contributions](#citing-specific-algorithmic-contributions)
+- [Contribution](#contribution)
+- [Core-dev team](#core-dev-team)
+- [Credits](#credits)
+- [Open-source projects relying on Pinocchio](#open-source-projects-relying-on-pinocchio)
+- [Acknowledgments](#acknowledgments)
 
 ## Pinocchio main features
 
@@ -258,9 +261,9 @@ If you use these algorithms, please consider citing them in your research articl
 - Carpentier, J., Budhiraja, R., & Mansard, N. (2021, July). [Proximal and sparse resolution of constrained dynamic equations](https://hal.science/hal-03271811/). In Robotics: Science and Systems (RSS 2021).
 - Carpentier, J., & Mansard, N. (2018, June). [Analytical derivatives of rigid body dynamics algorithms](https://hal.science/hal-01790971/). In Robotics: Science and Systems (RSS 2018).
 
-## Questions and Issues
+## Contribution
 
-Do you have a question or an issue? You may either directly open a [new question](https://github.com/stack-of-tasks/pinocchio/discussions/new?category=q-a) or a [new issue](https://github.com/stack-of-tasks/pinocchio/issues) or, directly contact us via the mailing list <pinocchio@inria.fr>.
+If you want to ask a question, report a bug, request a new feature or contributing with a pull requests please, follow the [contribution guideline](./CONTRIBUTING.md).
 
 ## Core-dev team
 
@@ -305,6 +308,15 @@ In addition to the core dev team, the following people have also been involved i
 -   [Lucas Joseph](https://github.com/LucasJoseph): Ellipsoid Joint
 -   [Megane Millan](https://github.com/MegMll): core developer (MJCF, joint mimic, etc.)
 -   [Tingfan Wu](https://github.com/tingfan): Viser visualizer mesh-scale bug fix
+-   [Kazuki Sugihara](https://github.com/sugikazu75): addFrame bug fix
+-   [Sergi Martinez](https://github.com/Sergim96): scalar-generic Python bindings
+-   [tandede](https://github.com/tandede): GCC 10 compatibility for aligned matrix map comparisons and local ABA joint accelerations
+-   [Amane Inoue](https://github.com/isaka1022): MJCF parser bug fixes
+-   [Benjamin Delpech](https://github.com/benjiiDELPECH): collisionPairMapping bug fix
+-   [Beichen Zhuo](https://github.com/BeichenZhuo): quaternion Log map sign flip bug fix
+-   [Marvel Harisson](https://github.com/INo-xious): bug fixes
+-   [Muhsin Mustapha](https://github.com/muhsin9999): CMake cross-compilation support
+-   [Mathieu Geisert](https://github.com/Mathieu-Geisert): Bug fixes
 
 If you have participated in the development of **Pinocchio**, please add your name and contribution to this list.
 
